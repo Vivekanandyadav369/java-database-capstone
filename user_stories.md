@@ -1,6 +1,6 @@
 # Smart Clinic: User Stories
 
-## Exercise 1: Admin User Stories
+## Admin User Stories
 
 ### Issue 1: Admin Login
 
@@ -115,7 +115,7 @@ _As an Admin, I want to run a stored procedure in MySQL CLI to get the number of
 
 ---
 
-## Exercise 3: Patient User Stories
+## Patient User Stories
 
 ### Issue 6: View Doctors
 
@@ -254,7 +254,7 @@ _As a Patient, I want to see my upcoming appointments so that I know when I need
 
 ---
 
-## Exercise 4: Doctor User Stories
+## Doctor User Stories
 
 ### Issue 12: Doctor Login
 
