@@ -1,3 +1,4 @@
+// doctorServices.js
 
 import { API_BASE_URL } from "../config/config.js";
 
@@ -8,6 +9,11 @@ const DOCTOR_API = API_BASE_URL + "/doctor";
 export async function getDoctors() {
   try {
     const response = await fetch(DOCTOR_API);
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch doctors");
+    }
+
     const data = await response.json();
 
     return data.doctors || [];
@@ -29,11 +35,11 @@ export async function deleteDoctor(id, token) {
       }
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     return {
       success: response.ok,
-      message: data.message
+      message: data.message || "Unable to delete doctor."
     };
 
   } catch (error) {
@@ -41,7 +47,7 @@ export async function deleteDoctor(id, token) {
 
     return {
       success: false,
-      message: "Something went wrong!"
+      message: error.message
     };
   }
 }
@@ -61,11 +67,11 @@ export async function saveDoctor(doctor, token) {
       }
     );
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     return {
       success: response.ok,
-      message: data.message
+      message: data.message || "Unable to save doctor."
     };
 
   } catch (error) {
@@ -73,7 +79,7 @@ export async function saveDoctor(doctor, token) {
 
     return {
       success: false,
-      message: "Something went wrong!"
+      message: error.message
     };
   }
 }
@@ -83,21 +89,24 @@ export async function saveDoctor(doctor, token) {
 export async function filterDoctors(name, time, specialty) {
   try {
     const response = await fetch(
-      `${DOCTOR_API}/filter/${encodeURIComponent(name)}/${encodeURIComponent(time)}/${encodeURIComponent(specialty)}`
+      `${DOCTOR_API}/filter/${encodeURIComponent(name ?? "null")}/${encodeURIComponent(time ?? "null")}/${encodeURIComponent(specialty ?? "null")}`
     );
 
-    if (response.ok) {
-      return await response.json();
+    if (!response.ok) {
+      throw new Error("Failed to filter doctors");
     }
 
-    console.error("Error filtering doctors:", response.statusText);
+    const data = await response.json();
 
-    return { doctors: [] };
+    return {
+      doctors: data.doctors || []
+    };
 
   } catch (error) {
     console.error("Error filtering doctors:", error);
-    alert("Something went wrong!");
 
-    return { doctors: [] };
+    return {
+      doctors: []
+    };
   }
 }

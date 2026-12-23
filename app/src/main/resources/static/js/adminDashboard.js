@@ -55,6 +55,11 @@ async function loadDoctorCards() {
 
   } catch (error) {
     console.error("Error loading doctors:", error);
+
+    const content = document.getElementById("content");
+    if (content) {
+      content.textContent = "Unable to load doctors. Please try again.";
+    }
   }
 }
 
@@ -102,6 +107,7 @@ async function filterDoctorsOnChange() {
 // Add a new doctor
 async function adminAddDoctor() {
 
+  // Get doctor details from the form
   const name = document.getElementById("doctorName").value.trim();
   const specialty = document.getElementById("specialization").value;
   const email = document.getElementById("doctorEmail").value.trim();
@@ -113,21 +119,31 @@ async function adminAddDoctor() {
     document.querySelectorAll('input[name="availability"]:checked')
   ).map(input => input.value);
 
+  // Get Admin authentication token
   const token = localStorage.getItem("token");
 
+  // Validate Admin token
   if (!token) {
     alert("Please login again.");
     localStorage.removeItem("userRole");
+    localStorage.removeItem("token");
     window.location.href = "/";
     return;
   }
 
-  // Check required fields
+  // Validate required fields
   if (!name || !specialty || !email || !password || !phone) {
     alert("Please fill all required fields.");
     return;
   }
 
+  // Validate availability
+  if (availableTimes.length === 0) {
+    alert("Please select at least one availability time.");
+    return;
+  }
+
+  // Prepare doctor object
   const doctor = {
     name,
     specialty,
@@ -138,14 +154,18 @@ async function adminAddDoctor() {
   };
 
   try {
+    // Send doctor details to backend
     const result = await saveDoctor(doctor, token);
 
     if (result.success) {
+
       alert(result.message || "Doctor added successfully.");
 
+      // Close Add Doctor modal
       document.getElementById("modal").style.display = "none";
 
-      window.location.reload();
+      // Refresh doctor list
+      await loadDoctorCards();
 
     } else {
       alert(result.message || "Unable to add doctor.");
@@ -153,10 +173,10 @@ async function adminAddDoctor() {
 
   } catch (error) {
     console.error("Error adding doctor:", error);
-    alert("Something went wrong. Please try again.");
+    alert(`Something went wrong: ${error.message}`);
   }
 }
 
 
-// Make this function available to modals.js
+// Make function accessible globally for modals.js
 window.adminAddDoctor = adminAddDoctor;

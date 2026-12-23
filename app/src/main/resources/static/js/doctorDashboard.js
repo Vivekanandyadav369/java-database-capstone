@@ -36,7 +36,6 @@ function showMessage(message) {
 }
 
 
-// Load appointments from backend
 async function loadAppointments() {
 
   if (!tableBody) return;
@@ -52,15 +51,16 @@ async function loadAppointments() {
 
     const appointments = Array.isArray(result)
       ? result
-      : result.appointments || [];
+      : result?.appointments || [];
 
     if (appointments.length === 0) {
-      showMessage("No Appointments found for today.");
+      showMessage(`No appointments found for ${selectedDate}.`);
       return;
     }
 
     appointments.forEach(appointment => {
 
+      // Extract patient details
       const patient = {
         id: appointment.patient.id,
         name: appointment.patient.name,
@@ -68,10 +68,14 @@ async function loadAppointments() {
         email: appointment.patient.email
       };
 
+      // Extract doctor ID
+      const doctorId = appointment.doctor.id;
+
+      // Create patient row
       const row = createPatientRow(
         patient,
         appointment.id,
-        appointment.doctor.id
+        doctorId
       );
 
       tableBody.appendChild(row);
@@ -79,11 +83,9 @@ async function loadAppointments() {
 
   } catch (error) {
     console.error("Error loading appointments:", error);
-
     showMessage("Error loading appointments. Try again later.");
   }
 }
-
 
 // Search patients by name
 if (searchBar) {

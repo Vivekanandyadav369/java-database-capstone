@@ -1,4 +1,3 @@
-
 // Show header based on user role
 function renderHeader() {
 
@@ -13,15 +12,15 @@ function renderHeader() {
     localStorage.removeItem("token");
 
     headerDiv.innerHTML = `
-            <header class="header">
-                <div class="logo-section">
-                    <img src="/assets/images/logo/logo.png"
-                         alt="Hospital CMS Logo"
-                         class="logo-img">
-                    <span class="logo-title">Hospital CMS</span>
-                </div>
-            </header>
-        `;
+      <header class="header">
+        <div class="logo-section">
+          <img src="/assets/images/logo/logo.png"
+               alt="Hospital CMS Logo"
+               class="logo-img">
+          <span class="logo-title">Hospital CMS</span>
+        </div>
+      </header>
+    `;
 
     return;
   }
@@ -43,72 +42,71 @@ function renderHeader() {
   }
 
   let headerContent = `
-        <header class="header">
+    <header class="header">
+      <div class="logo-section">
+        <img src="/assets/images/logo/logo.png"
+             alt="Hospital CMS Logo"
+             class="logo-img">
+        <span class="logo-title">Hospital CMS</span>
+      </div>
 
-            <div class="logo-section">
-                <img src="/assets/images/logo/logo.png"
-                     alt="Hospital CMS Logo"
-                     class="logo-img">
-                <span class="logo-title">Hospital CMS</span>
-            </div>
-
-            <nav class="header-nav">
-    `;
+      <nav class="header-nav">
+  `;
 
   // Admin header
   if (role === "admin") {
     headerContent += `
-            <button type="button" id="addDocBtn" class="adminBtn">
-                Add Doctor
-            </button>
+      <button type="button" id="addDocBtn" class="adminBtn">
+        Add Doctor
+      </button>
 
-            <a href="#" id="logoutBtn">Logout</a>
-        `;
+      <a href="#" id="logoutBtn">Logout</a>
+    `;
   }
 
   // Doctor header
   else if (role === "doctor") {
     headerContent += `
-            <button type="button" id="doctorHomeBtn" class="adminBtn">
-                Home
-            </button>
+      <button type="button" id="doctorHomeBtn" class="adminBtn">
+        Home
+      </button>
 
-            <a href="#" id="logoutBtn">Logout</a>
-        `;
+      <a href="#" id="logoutBtn">Logout</a>
+    `;
   }
 
   // Patient header
   else if (role === "patient") {
     headerContent += `
-            <button type="button" id="patientLogin" class="adminBtn">
-                Login
-            </button>
+      <button type="button" id="patientLogin" class="adminBtn">
+        Login
+      </button>
 
-            <button type="button" id="patientSignup" class="adminBtn">
-                Sign Up
-            </button>
-        `;
+      <button type="button" id="patientSignup" class="adminBtn">
+        Sign Up
+      </button>
+    `;
   }
 
   // Logged-in patient header
   else if (role === "loggedPatient") {
     headerContent += `
-            <button type="button" id="patientHomeBtn" class="adminBtn">
-                Home
-            </button>
+      <button type="button" id="patientHomeBtn" class="adminBtn">
+        Home
+      </button>
 
-            <button type="button" id="patientAppointments" class="adminBtn">
-                Appointments
-            </button>
+      <button type="button" id="patientAppointments" class="adminBtn">
+        Appointments
+      </button>
 
-            <a href="#" id="logoutPatientBtn">Logout</a>
-        `;
+      <a href="#" id="logoutPatientBtn">Logout</a>
+    `;
   }
 
   headerContent += `
-            </nav>
-        </header>
-    `;
+      </nav>
+    </header>
+  `;
 
   headerDiv.innerHTML = headerContent;
 
@@ -116,19 +114,8 @@ function renderHeader() {
 }
 
 
-// Add click events to header buttons
+// Add click events to header navigation buttons
 function attachHeaderButtonListeners() {
-
-  // Add Doctor
-  const addDocBtn = document.getElementById("addDocBtn");
-
-  if (addDocBtn) {
-    addDocBtn.addEventListener("click", () => {
-      if (window.openModal) {
-        window.openModal("addDoctor");
-      }
-    });
-  }
 
   // Doctor Home
   const doctorHomeBtn = document.getElementById("doctorHomeBtn");
@@ -136,24 +123,6 @@ function attachHeaderButtonListeners() {
   if (doctorHomeBtn) {
     doctorHomeBtn.addEventListener("click", () => {
       window.selectRole("doctor");
-    });
-  }
-
-  // Patient Login
-  const patientLogin = document.getElementById("patientLogin");
-
-  if (patientLogin) {
-    patientLogin.addEventListener("click", () => {
-      window.openModal("patientLogin");
-    });
-  }
-
-  // Patient Signup
-  const patientSignup = document.getElementById("patientSignup");
-
-  if (patientSignup) {
-    patientSignup.addEventListener("click", () => {
-      window.openModal("patientSignup");
     });
   }
 
@@ -175,7 +144,7 @@ function attachHeaderButtonListeners() {
     });
   }
 
-  // Logout
+  // Admin and Doctor Logout
   const logoutBtn = document.getElementById("logoutBtn");
 
   if (logoutBtn) {
@@ -197,7 +166,7 @@ function attachHeaderButtonListeners() {
 }
 
 
-// Logout admin and doctor
+// Logout Admin and Doctor
 function logout() {
 
   localStorage.removeItem("token");
@@ -207,7 +176,7 @@ function logout() {
 }
 
 
-// Logout patient
+// Logout Patient
 function logoutPatient() {
 
   localStorage.removeItem("token");
@@ -217,9 +186,11 @@ function logoutPatient() {
 }
 
 
-// Make functions available to other files
+// Make functions globally accessible
 window.renderHeader = renderHeader;
 window.logout = logout;
 window.logoutPatient = logoutPatient;
 
-renderHeader();
+
+// Render header after HTML is loaded
+document.addEventListener("DOMContentLoaded", renderHeader);
