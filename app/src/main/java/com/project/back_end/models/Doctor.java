@@ -39,7 +39,7 @@ public class Doctor {
   private String password;
 
   @NotNull
-  @Pattern(regexp = "\\d{10}", message = "Phone number must be 10 digits")
+  @Pattern(regexp = "^(\\d{10}|\\d{3}-\\d{3}-\\d{4})$", message = "Phone number must be 10 digits")
   private String phone;
 
   @ElementCollection
