@@ -38,8 +38,12 @@ public class DashboardController {
   @GetMapping("/doctorDashboard/{token}")
   public String doctorDashboard(@PathVariable String token) {
 
+    if (!tokenService.isTokenValid(token, TokenService.ROLE_DOCTOR)) {
+      return "redirect:/";
+    }
+
     try {
-      String email = tokenService.extractEmail(token);
+      String email = tokenService.extractSubject(token);
 
       if (doctorRepository.findByEmail(email) != null) {
         return "doctor/doctorDashboard";

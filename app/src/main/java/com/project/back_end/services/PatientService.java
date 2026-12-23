@@ -44,13 +44,21 @@ public class PatientService {
             return null;
         }
 
-        return tokenService.generateToken(patient.getEmail());
+        return tokenService.generateToken(
+                patient.getEmail(),
+                TokenService.ROLE_PATIENT);
     }
 
     public Patient getPatientDetails(String token) {
         try {
-            String email = tokenService.extractEmail(token);
+            if (!tokenService.isTokenValid(token, TokenService.ROLE_PATIENT)) {
+                return null;
+            }
+
+            String email = tokenService.extractSubject(token);
+
             return patientRepository.findByEmail(email);
+
         } catch (Exception e) {
             System.out.println("Error getting patient details: " + e.getMessage());
             return null;

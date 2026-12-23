@@ -36,14 +36,22 @@ public class AppointmentService {
     this.tokenService = tokenService;
   }
 
+  // Book an appointment (Patient only)
   @Transactional
   public int bookAppointment(Appointment appointment, String token) {
     try {
-      String email = tokenService.extractEmail(token);
+
+      // Validate Patient JWT
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_PATIENT)) {
+        return -2;
+      }
+
+      String email = tokenService.extractSubject(token);
       Patient patient = patientRepository.findByEmail(email);
 
-      if (patient == null)
+      if (patient == null) {
         return -2;
+      }
 
       if (appointment.getDoctor() == null ||
           appointment.getDoctor().getId() == null) {
@@ -53,8 +61,9 @@ public class AppointmentService {
       Doctor doctor = doctorRepository.findById(
           appointment.getDoctor().getId()).orElse(null);
 
-      if (doctor == null)
+      if (doctor == null) {
         return -3;
+      }
 
       LocalDateTime appointmentTime = appointment.getAppointmentTime();
 
@@ -70,8 +79,9 @@ public class AppointmentService {
           doctor.getAvailableTimes().stream()
               .anyMatch(slot -> slot.startsWith(requestedTime + "-"));
 
-      if (!available)
+      if (!available) {
         return -4;
+      }
 
       if (appointmentRepository.existsByDoctor_IdAndAppointmentTime(
           doctor.getId(), appointmentTime)) {
@@ -83,6 +93,7 @@ public class AppointmentService {
       appointment.setStatus(0);
 
       appointmentRepository.save(appointment);
+
       return 1;
 
     } catch (Exception e) {
@@ -91,15 +102,36 @@ public class AppointmentService {
     }
   }
 
+  // Get patient appointments (Patient or Doctor)
   @Transactional(readOnly = true)
   public List<AppointmentDTO> getPatientAppointments(
       Long patientId, String user, String token) {
 
     try {
-      String email = tokenService.extractEmail(token);
+
+      // Validate token according to the requested user role
+      if ("patient".equals(user)) {
+
+        if (!tokenService.isTokenValid(token, TokenService.ROLE_PATIENT)) {
+          return null;
+        }
+
+      } else if ("doctor".equals(user)) {
+
+        if (!tokenService.isTokenValid(token, TokenService.ROLE_DOCTOR)) {
+          return null;
+        }
+
+      } else {
+        return null;
+      }
+
+      String email = tokenService.extractSubject(token);
+
       List<Appointment> appointments;
 
       if ("patient".equals(user)) {
+
         Patient patient = patientRepository.findByEmail(email);
 
         if (patient == null || !patient.getId().equals(patientId)) {
@@ -109,20 +141,19 @@ public class AppointmentService {
         appointments = appointmentRepository
             .findByPatient_IdOrderByAppointmentTimeAsc(patientId);
 
-      } else if ("doctor".equals(user)) {
+      } else {
+
         Doctor doctor = doctorRepository.findByEmail(email);
 
-        if (doctor == null)
+        if (doctor == null) {
           return null;
+        }
 
         appointments = appointmentRepository
             .findByPatient_IdOrderByAppointmentTimeAsc(patientId)
             .stream()
             .filter(a -> a.getDoctor().getId().equals(doctor.getId()))
             .toList();
-
-      } else {
-        return null;
       }
 
       return appointments.stream()
@@ -135,30 +166,43 @@ public class AppointmentService {
     }
   }
 
+  // Filter patient appointments (Patient only)
   @Transactional(readOnly = true)
   public List<AppointmentDTO> filterPatientAppointments(
       String condition, String name, String token) {
 
     try {
-      String email = tokenService.extractEmail(token);
+
+      // Validate Patient JWT
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_PATIENT)) {
+        return null;
+      }
+
+      String email = tokenService.extractSubject(token);
       Patient patient = patientRepository.findByEmail(email);
 
-      if (patient == null)
+      if (patient == null) {
         return null;
+      }
 
-      String searchName = "null".equalsIgnoreCase(name) ? "" : name.toLowerCase();
+      String searchName = (name == null || "null".equalsIgnoreCase(name))
+          ? ""
+          : name.toLowerCase();
 
       List<Appointment> appointments = appointmentRepository
           .findByPatient_IdOrderByAppointmentTimeAsc(patient.getId());
 
       return appointments.stream()
           .filter(a -> {
+
             if ("future".equalsIgnoreCase(condition)) {
               return a.getStatus() == 0;
             }
+
             if ("past".equalsIgnoreCase(condition)) {
               return a.getStatus() == 1;
             }
+
             return true;
           })
           .filter(a -> a.getDoctor().getName()
@@ -172,12 +216,19 @@ public class AppointmentService {
     }
   }
 
+  // Get doctor's appointments (Doctor only)
   @Transactional(readOnly = true)
   public List<Appointment> getDoctorAppointments(
       LocalDate date, String patientName, String token) {
 
     try {
-      String email = tokenService.extractEmail(token);
+
+      // Validate Doctor JWT
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_DOCTOR)) {
+        return null;
+      }
+
+      String email = tokenService.extractSubject(token);
       Doctor doctor = doctorRepository.findByEmail(email);
 
       if (doctor == null) {
@@ -191,7 +242,7 @@ public class AppointmentService {
           .findByDoctor_IdAndAppointmentTimeGreaterThanEqualAndAppointmentTimeLessThanOrderByAppointmentTimeAsc(
               doctor.getId(), start, end);
 
-      // Load doctor availability before returning appointments.
+      // Load related patient and doctor details
       for (Appointment appointment : appointments) {
         appointment.getDoctor().getAvailableTimes().size();
         appointment.getPatient().getName();
@@ -215,17 +266,27 @@ public class AppointmentService {
     }
   }
 
+  // Update an appointment (Patient only)
   @Transactional
   public int updateAppointment(Appointment updated, String token) {
+
     try {
-      String email = tokenService.extractEmail(token);
+
+      // Validate Patient JWT
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_PATIENT)) {
+        return -1;
+      }
+
+      String email = tokenService.extractSubject(token);
       Patient patient = patientRepository.findByEmail(email);
 
-      if (patient == null)
+      if (patient == null) {
         return -1;
+      }
 
-      if (updated.getId() == null)
+      if (updated.getId() == null) {
         return -2;
+      }
 
       Appointment existing = appointmentRepository.findById(updated.getId())
           .orElse(null);
@@ -243,13 +304,15 @@ public class AppointmentService {
       Doctor doctor = doctorRepository.findById(
           updated.getDoctor().getId()).orElse(null);
 
-      if (doctor == null)
+      if (doctor == null) {
         return -3;
+      }
 
       LocalDateTime time = updated.getAppointmentTime();
 
-      if (time == null || !time.isAfter(LocalDateTime.now()))
+      if (time == null || !time.isAfter(LocalDateTime.now())) {
         return -4;
+      }
 
       String requestedTime = time.toLocalTime()
           .format(DateTimeFormatter.ofPattern("HH:mm"));
@@ -258,8 +321,9 @@ public class AppointmentService {
           doctor.getAvailableTimes().stream()
               .anyMatch(slot -> slot.startsWith(requestedTime + "-"));
 
-      if (!available)
+      if (!available) {
         return -4;
+      }
 
       if (appointmentRepository.existsByDoctor_IdAndAppointmentTimeAndIdNot(
           doctor.getId(), time, updated.getId())) {
@@ -271,6 +335,7 @@ public class AppointmentService {
       existing.setStatus(0);
 
       appointmentRepository.save(existing);
+
       return 1;
 
     } catch (Exception e) {

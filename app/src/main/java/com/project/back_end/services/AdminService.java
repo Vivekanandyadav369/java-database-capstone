@@ -45,13 +45,21 @@ public class AdminService {
       return null;
     }
 
-    return tokenService.generateToken(admin.getUsername());
+    return tokenService.generateToken(
+        admin.getUsername(),
+        TokenService.ROLE_ADMIN);
   }
 
   public boolean isAdminTokenValid(String token) {
     try {
-      String username = tokenService.extractEmail(token);
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_ADMIN)) {
+        return false;
+      }
+
+      String username = tokenService.extractSubject(token);
+
       return adminRepository.findByUsername(username) != null;
+
     } catch (Exception e) {
       return false;
     }

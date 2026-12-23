@@ -74,7 +74,9 @@ public class DoctorService {
     if (!validPassword)
       return null;
 
-    return tokenService.generateToken(doctor.getEmail());
+    return tokenService.generateToken(
+        doctor.getEmail(),
+        TokenService.ROLE_DOCTOR);
   }
 
   public int saveDoctor(Doctor doctor, String token) {
@@ -155,8 +157,14 @@ public class DoctorService {
 
   private boolean isAdminTokenValid(String token) {
     try {
-      String username = tokenService.extractEmail(token);
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_ADMIN)) {
+        return false;
+      }
+
+      String username = tokenService.extractSubject(token);
+
       return adminRepository.findByUsername(username) != null;
+
     } catch (Exception e) {
       return false;
     }

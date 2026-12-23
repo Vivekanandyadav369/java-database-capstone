@@ -31,9 +31,17 @@ public class PrescriptionService {
     this.tokenService = tokenService;
   }
 
+  // Save prescription (Doctor only)
   public int savePrescription(Prescription prescription, String token) {
+
     try {
-      String email = tokenService.extractEmail(token);
+
+      // Validate Doctor JWT
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_DOCTOR)) {
+        return -1;
+      }
+
+      String email = tokenService.extractSubject(token);
       Doctor doctor = doctorRepository.findByEmail(email);
 
       if (doctor == null) {
@@ -47,11 +55,13 @@ public class PrescriptionService {
       Appointment appointment = appointmentRepository
           .findById(prescription.getAppointmentId()).orElse(null);
 
+      // Verify that the appointment belongs to this doctor
       if (appointment == null ||
           !appointment.getDoctor().getId().equals(doctor.getId())) {
         return -2;
       }
 
+      // Prevent duplicate prescriptions
       List<Prescription> existing = prescriptionRepository
           .findByAppointmentId(prescription.getAppointmentId());
 
@@ -59,9 +69,12 @@ public class PrescriptionService {
         return -3;
       }
 
+      // Set patient name using appointment information
       prescription.setPatientName(appointment.getPatient().getName());
+
       prescriptionRepository.save(prescription);
 
+      // Mark appointment as completed
       appointment.setStatus(1);
       appointmentRepository.save(appointment);
 
@@ -73,9 +86,17 @@ public class PrescriptionService {
     }
   }
 
+  // Get prescription (Doctor only)
   public List<Prescription> getPrescription(Long appointmentId, String token) {
+
     try {
-      String email = tokenService.extractEmail(token);
+
+      // Validate Doctor JWT
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_DOCTOR)) {
+        return null;
+      }
+
+      String email = tokenService.extractSubject(token);
       Doctor doctor = doctorRepository.findByEmail(email);
 
       if (doctor == null) {
@@ -85,6 +106,7 @@ public class PrescriptionService {
       Appointment appointment = appointmentRepository
           .findById(appointmentId).orElse(null);
 
+      // Verify that the appointment belongs to this doctor
       if (appointment == null ||
           !appointment.getDoctor().getId().equals(doctor.getId())) {
         return null;
