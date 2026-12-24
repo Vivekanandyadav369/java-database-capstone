@@ -48,7 +48,7 @@ public class PatientController {
   }
 
   @PostMapping("/login")
-  public ResponseEntity<Map<String, String>> login(@RequestBody Login login) {
+  public ResponseEntity<Map<String, String>> login(@Valid @RequestBody Login login) {
 
     String token = patientService.loginPatient(
         login.getEmail(), login.getPassword());

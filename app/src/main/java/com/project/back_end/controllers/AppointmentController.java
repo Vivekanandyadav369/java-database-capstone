@@ -111,4 +111,34 @@ public class AppointmentController {
             .body(Map.of("message", "Unable to update appointment"));
     }
   }
+
+  @DeleteMapping("/{id}/{token}")
+  public ResponseEntity<Map<String, String>> cancelAppointment(
+      @PathVariable Long id,
+      @PathVariable String token) {
+
+    int result = appointmentService.cancelAppointment(id, token);
+
+    switch (result) {
+      case 1:
+        return ResponseEntity.ok(
+            Map.of("message", "Appointment cancelled successfully"));
+
+      case -1:
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+            .body(Map.of("message", "Invalid patient token"));
+
+      case -2:
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(Map.of("message", "Appointment not found"));
+
+      case -3:
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(Map.of("message", "Consulted appointment cannot be cancelled"));
+
+      default:
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(Map.of("message", "Unable to cancel appointment"));
+    }
+  }
 }

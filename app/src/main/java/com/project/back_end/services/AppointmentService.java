@@ -343,4 +343,45 @@ public class AppointmentService {
       return 0;
     }
   }
+
+  // Cancel an appointment (Patient only)
+  @Transactional
+  public int cancelAppointment(Long appointmentId, String token) {
+
+    try {
+      // Validate Patient JWT
+      if (!tokenService.isTokenValid(token, TokenService.ROLE_PATIENT)) {
+        return -1;
+      }
+
+      String email = tokenService.extractSubject(token);
+      Patient patient = patientRepository.findByEmail(email);
+
+      if (patient == null) {
+        return -1;
+      }
+
+      Appointment appointment = appointmentRepository
+          .findById(appointmentId)
+          .orElse(null);
+
+      if (appointment == null ||
+          !appointment.getPatient().getId().equals(patient.getId())) {
+        return -2;
+      }
+
+      // Only pending appointments can be cancelled
+      if (appointment.getStatus() != 0) {
+        return -3;
+      }
+
+      appointmentRepository.delete(appointment);
+
+      return 1;
+
+    } catch (Exception e) {
+      System.out.println("Error cancelling appointment: " + e.getMessage());
+      return 0;
+    }
+  }
 }

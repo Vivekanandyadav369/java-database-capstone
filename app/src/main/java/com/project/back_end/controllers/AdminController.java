@@ -6,7 +6,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.project.back_end.models.Admin;
+import jakarta.validation.Valid;
+
+import com.project.back_end.DTO.AdminLogin;
 import com.project.back_end.services.AdminService;
 
 @RestController
@@ -21,7 +23,7 @@ public class AdminController {
 
   @PostMapping
   public ResponseEntity<Map<String, String>> adminLogin(
-      @RequestBody Admin admin) {
+      @Valid @RequestBody AdminLogin admin) {
 
     String token = adminService.loginAdmin(
         admin.getUsername(), admin.getPassword());
